@@ -1,0 +1,56 @@
+{
+  "//": "Every setting the VoxType desktop application keeps, at the values it starts with. The file lives in %LOCALAPPDATA%\\TinyASRDesktop\\settings.json and is written by the application; it is read by the Rust backend, never by the interface. Copy it there and edit it to start from something other than the defaults. Every key is optional - anything missing keeps its default.",
+
+  "dictation": {
+    "//microphone": "A device index as a number, or empty for the system default. The interface lists the machines you have.",
+    "microphone": "",
+    "//language": "\"auto\" runs language detection over the speech itself. \"ar\", \"en\", \"ru\" or \"uk\" pin a recognizer.",
+    "language": "auto",
+    "//mode": "\"toggle\" starts and stops on the shortcut; \"ptt\" records only while it is held.",
+    "mode": "toggle",
+    "hotkey": "ctrl+alt+space",
+    "cancel_key": "escape",
+    "//insert_mode": "\"live\" types each sentence as it is recognised; \"type\" waits for the recording to stop; \"clipboard\" pastes; \"preview\" shows the text in the window only.",
+    "insert_mode": "live",
+    "auto_punctuation": true,
+    "//partial_interval_ms": "How often the recognizers re-decode the open sentence while you speak.",
+    "partial_interval_ms": 1200,
+    "//history": "Off by default: recent transcriptions are kept only if you ask for them.",
+    "history": false,
+    "vad": {
+      "threshold": 0.5,
+      "silence_ms": 700,
+      "min_speech_ms": 250,
+      "max_seconds": 120
+    }
+  },
+
+  "server": {
+    "autostart": true,
+    "//host": "0.0.0.0 serves the local network; 127.0.0.1 keeps the server to this machine.",
+    "host": "0.0.0.0",
+    "port": 8178,
+    "lan": true,
+    "//api_key": "Empty disables authentication. When set, requests need \"Authorization: Bearer <key>\".",
+    "api_key": "",
+    "//dirs": "Empty means the folders beside the executable.",
+    "models_dir": "",
+    "cache_dir": "",
+    "//threads": "0 picks min(logical CPUs, 8). Measure with --bench before changing it.",
+    "threads": 0,
+    "//beam": "1 is faster; 4 is the default and is what the measurements in docs/BENCHMARK.md were taken with.",
+    "beam": 4,
+    "max_concurrency": 0,
+    "max_request_bytes": 0,
+    "auto_languages": ""
+  },
+
+  "app": {
+    "start_with_windows": false,
+    "minimize_to_tray": true,
+    "theme": "dark",
+    "//overlay_position": "Where the recording indicator appears. The key keeps its historical name.",
+    "overlay_position": "bottom-center",
+    "overlay_margin": 24
+  }
+}

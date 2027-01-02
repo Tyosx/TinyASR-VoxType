@@ -1,0 +1,86 @@
+# VoxType - what belongs in the repository and what does not.
+#
+# The rule behind every entry below: a clone should be able to build the application from source, and
+# nothing else. Anything this repository can regenerate, download, or that describes one particular
+# machine, stays out.
+
+# ---- build outputs -------------------------------------------------------
+# Rust. `cargo build` recreates all of it.
+target/
+**/target/
+*.pdb
+*.obj
+*.exp
+*.lib
+
+# CMake / Ninja. The build directory is configured by build-desktop.ps1.
+frontend/build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# ---- generated release ---------------------------------------------------
+# package-portable.ps1 rebuilds the whole folder; the release asset carries the copy that ships.
+dist/
+
+# ---- local tooling and caches -------------------------------------------
+# Qt itself, installed by aqt. Roughly 2 GB, and versioned separately from the source.
+.deps/
+# Inflated model caches. Written on first run from the compressed models.
+.cache/
+# Screenshots, probes and one-off harnesses.
+.scratch/
+# Browser-automation runs: console logs and page snapshots, which carry whatever was on screen.
+.playwright-mcp/
+# The server's own logs, and any log any script writes.
+logs/
+*.log
+
+# ---- the models ----------------------------------------------------------
+# 68 MB of recognizers. They are not source: they ship inside the release asset, and the README says
+# where to fetch them. Committing them would make every clone carry them forever.
+*.tzf.gz
+*.tzf
+*.bin.gz
+*.bin
+*.onnx
+*.onnx.gz
+*.tpar
+*.tpar.gz
+
+# ---- one machine's state -------------------------------------------------
+# Everything here is per-user and per-installation. None of it is configuration a reader can use.
+tinyasr.local.toml
+*.local.toml
+hs.json
+instance.json
+handshake.json
+crash.log
+panic.log
+BENCHMARK.txt
+# The pid file test-api.ps1 writes so a second run can find the server it started.
+.server.pid
+
+# ---- the audio test fixtures ---------------------------------------------
+# Real human recordings used by test-api.ps1. They are not redistributed: the Arabic corpus on
+# HuggingFace declares no licence, the ar_test.* clips come from Google's Translate TTS endpoint, and
+# jfk.wav was taken from a sample folder whose own terms are not stated. docs/TESTS.md lists what each
+# one is and where it came from, so a reader can supply their own.
+fixtures/
+
+# ---- interpreter caches --------------------------------------------------
+__pycache__/
+*.pyc
+
+# A deployment script for a private LAN host: it names that host, its address and its service.
+Update-TinyASR.ps1
+
+# ---- editors and the operating system ------------------------------------
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini
+.DS_Store

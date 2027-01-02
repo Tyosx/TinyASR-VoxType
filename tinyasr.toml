@@ -1,0 +1,80 @@
+# tinyasr-server configuration
+#
+# Every key is optional: what is missing keeps its default. Command line flags and TINYASR_* environment
+# variables override anything set here, in that order (file < environment < command line).
+
+[server]
+# Bind address. 0.0.0.0 serves the local network; set it back to 127.0.0.1 to keep the server local.
+# The inbound firewall rule "TinyASR Server LAN 8178" limits who may reach this port.
+host = "0.0.0.0"
+port = 8178
+
+# Empty disables authentication. When set, requests need `Authorization: Bearer <key>`.
+api_key = ""
+
+# error | warn | info | debug | trace
+log_level = "info"
+
+# Largest upload accepted, in bytes (64 MiB).
+max_request_bytes = 67108864
+
+# Transcriptions decoded at the same time. Each one may use `models.threads` workers.
+max_concurrency = 2
+
+# Seconds a request may take, and how long an idle keep-alive connection stays open (0 disables).
+request_timeout_secs = 300
+idle_timeout_secs = 30
+
+# Longest audio accepted, in seconds. Bounds decode memory: 16 kHz mono float costs 64 KB per second.
+max_audio_seconds = 900
+
+[models]
+# Directory holding ar.tzf.gz, en-ru-uk.tzf.gz, tinylid.bin.gz, silero_vad.onnx.gz and tinypar.tpar.gz.
+dir = "."
+
+# Where the uncompressed copies are written. Created on demand; delete it to force a re-inflate.
+cache_dir = ".cache"
+
+# Inference threads. 0 picks min(logical CPUs, 8); 1 is the fastest on some desktops - measure with --bench.
+threads = 0
+
+# Load every model before the port opens, so the first request is not the slow one.
+preload = true
+
+# Unload a model after this many idle seconds when no request holds it (0 keeps models loaded).
+unload_idle_secs = 0
+
+# One explicit model per file. `tinyasr` and `whisper-1` are aliases resolved by language.
+[[model]]
+id = "tinyasr-ar"
+asr = "ar.tzf.gz"
+description = "TinyASR Arabic (ar). 29.8 MiB INT4 Zipformer."
+
+[[model]]
+id = "tinyasr-en"
+asr = "en-ru-uk.tzf.gz"
+description = "TinyASR English, Russian and Ukrainian (en, ru, uk). 31.9 MiB INT4 Zipformer."
+
+[defaults]
+# Empty, "tinyasr" or "whisper-1" means: pick the model that serves the language asked for.
+model = ""
+# Language used when a request omits `language`: "auto" detects it with tinylid.
+language = "auto"
+# Languages automatic detection may choose from. Anything else in the models is reachable explicitly.
+auto_languages = ["ar", "en"]
+# Beam width of the full-context pass. 1 is greedy and fastest; 4 is the library default.
+beam = 4
+
+[output]
+# Insert paragraph and line breaks with the tinypar model (700 KB). Punctuation and capitalisation come
+# from the ASR model itself and are always on.
+paragraphing = true
+
+[lid]
+enabled = true
+# Let tinylid hear only the speech Silero VAD finds, so noise and music do not pick a language.
+vad = true
+
+[logging]
+# Where the log is appended. Empty logs to stderr only.
+file = "logs/server.log"

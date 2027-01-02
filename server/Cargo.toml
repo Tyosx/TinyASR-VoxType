@@ -1,0 +1,26 @@
+[package]
+name = "tinyasr-server"
+version = "1.0.0"
+edition = "2024"
+license = "LicenseRef-Apache-2.0NA-Strict-1.1.471"
+description = "Lightweight OpenAI-compatible HTTP server around the TinyASR runtime"
+
+[lib]
+name = "tinyasr_server"
+path = "src/lib.rs"
+
+[dependencies]
+tinyasr = { path = "../runtime" }
+symphonia = { version = "0.6", features = ["aac", "isomp4", "alac", "mp3", "mpa", "mp1", "mp2"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

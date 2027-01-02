@@ -1,0 +1,26 @@
+[package]
+name = "tinyasr-backend"
+version = "1.0.0"
+edition = "2024"
+license = "LicenseRef-Apache-2.0NA-Strict-1.1.471"
+description = "VoxType backend: dictation, server supervision and the frontend control channel"
+
+[[bin]]
+name = "tinyasr-backend"
+path = "src/main.rs"
+
+[dependencies]
+# The recognition runtime, used here only for its Silero VAD (speech endpointing while recording).
+tinyasr = { path = "../runtime" }
+# Reused, not re-implemented: the JSON parser the HTTP server already ships and tests.
+tinyasr-server = { path = "../server" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+[profile.dev]
+opt-level = 1
